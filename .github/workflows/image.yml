@@ -1,43 +1,49 @@
-
-name: Build and Push Docker Images
+name: Build and Push Docker Image
 
 on:
   push:
     branches:
-      - main
+      - main       # שם הענף שעליו רוצים להפעיל את התהליך (למשל main או master)
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
 
     steps:
-      # משיכת קוד המקור
+      # שלב ראשון: משיכת קוד המקור
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # התחברות ל-Docker Hub
+      # שלב שני: התחברות ל-Docker Hub
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # בניית API
-      - name: Build and push API image
-        uses: docker/build-push-action@v6
+      # שלב שלישי: חילוץ מטא-דאטה (תגיות) לקונטיינר לפי הקומיט והענף
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-app # החליפי את my-node-app בשם הרצוי ל-Image
+          tags: |
+            type=raw,value=latest
+            type=sha,format=short
+
+      # שלב רביעי: בנייה ודחיפה של ה-Image
+      - name: Build and push API Docker image
+        uses: docker/build-push-action@v5
         with:
           context: ./app/api
+          file: ./app/api/Dockerfile
           push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/tasks-api:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/tasks-api:${{ github.sha }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-api:latest
 
-      # בניית WEB
-      - name: Build and push WEB image
-        uses: docker/build-push-action@v6
+      - name: Build and push WEB Docker image
+        uses: docker/build-push-action@v5
         with:
           context: ./app/web
+          file: ./app/web/Dockerfile
           push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/tasks-web:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/tasks-web:${{ github.sha }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-web:latest
