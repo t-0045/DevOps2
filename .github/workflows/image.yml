@@ -30,6 +30,7 @@ jobs:
           tags: |
             type=raw,value=latest
             type=sha,format=short
+            
 
       # שלב רביעי: בנייה ודחיפה של ה-Image
       - name: Build and push API Docker image
