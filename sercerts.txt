@@ -1,0 +1,3 @@
+docker login -u t0045
+
+dckr_pat_92anLny0t5cffiFiWu2DYmz6_JM
