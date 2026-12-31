@@ -15,7 +15,7 @@ button.secondary { background: #edf0fa; color: #343b57; }
 .task h3 { margin: 0 0 5px; }
 .task p { margin: 0 0 6px; color: #596274; }
 .completed { text-decoration: line-through; color: #8490a3; }
-.status { background: #e6f7ed; color: #187746; padding: 8px 12px; border-radius: 20px; font-size: 13px; }
+.status { background: #e6f7ed; color: #187746; padding: 8px 12px; border-radius: 20px; font-size: 13px; } 
 .status.bad { background: #fff0f0; color: #9e2727; }
 footer { text-align: center; padding: 20px; }
 @media (max-width: 650px) { form { grid-template-columns: 1fr; } header, .task { align-items: flex-start; flex-direction: column; } }
