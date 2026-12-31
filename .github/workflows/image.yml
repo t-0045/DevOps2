@@ -1,45 +1,32 @@
-name: Build and Push Docker Image
+
+name: Build, Push and Deploy Docker Images
 
 on:
   push:
     branches:
-      - main       # שם הענף שעליו רוצים להפעיל את התהליך (למשל main או master)
+      - main
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
 
     steps:
-      # שלב ראשון: משיכת קוד המקור
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # שלב שני: התחברות ל-Docker Hub
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # שלב שלישי: חילוץ מטא-דאטה (תגיות) לקונטיינר לפי הקומיט והענף
-      - name: Extract metadata (tags, labels)
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-app # החליפי את my-node-app בשם הרצוי ל-Image
-          tags: |
-            type=raw,value=latest
-            type=sha,format=short
-            
-
-      # שלב רביעי: בנייה ודחיפה של ה-Image
       - name: Build and push API Docker image
         uses: docker/build-push-action@v5
         with:
           context: ./app/api
           file: ./app/api/Dockerfile
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-api:latest
+          tags: t0045/my-node-api:latest
 
       - name: Build and push WEB Docker image
         uses: docker/build-push-action@v5
@@ -47,4 +34,15 @@ jobs:
           context: ./app/web
           file: ./app/web/Dockerfile
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-node-web:latest
+          tags: t0045/my-node-web:latest
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /home/ubuntu
+            sudo docker compose -f docker-compose.prod.yml pull
+            sudo docker compose -f docker-compose.prod.yml up -d --remove-orphans
